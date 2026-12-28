@@ -38,6 +38,7 @@
             overflow-x: hidden;
         }
 
+        /* Header */
         .header {
             background: var(--gradient);
             color: white;
@@ -96,6 +97,7 @@
             animation: slideDown 0.6s ease-out 0.2s both;
         }
 
+        /* Container */
         .container {
             max-width: 1400px;
             margin: -3rem auto 2rem;
@@ -104,6 +106,7 @@
             z-index: 2;
         }
 
+        /* Upload Card */
         .upload-card {
             background: white;
             border-radius: 24px;
@@ -223,6 +226,7 @@
             color: white;
         }
 
+        /* File List */
         .file-list {
             margin-top: 2rem;
             display: none;
@@ -257,6 +261,28 @@
             to {
                 opacity: 1;
                 transform: translateX(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100px);
             }
         }
 
@@ -304,6 +330,7 @@
             transform: scale(1.05);
         }
 
+        /* Loading */
         .loading {
             display: none;
             text-align: center;
@@ -329,6 +356,7 @@
             to { transform: rotate(360deg); }
         }
 
+        /* Dashboard */
         .dashboard {
             display: none;
             animation: fadeInUp 0.6s ease-out;
@@ -408,6 +436,7 @@
             font-weight: 700;
         }
 
+        /* Alerts */
         .alert {
             padding: 1rem 1.5rem;
             border-radius: 12px;
@@ -436,6 +465,166 @@
             color: #991B1B;
         }
 
+        /* Insights */
+        #insights {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .insight {
+            padding: 1.5rem;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: fadeInUp 0.6s ease-out;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        .insight:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .insight-success {
+            background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);
+            border-right: 5px solid #10B981;
+            color: #065F46;
+        }
+
+        .insight-warning {
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+            border-right: 5px solid #F59E0B;
+            color: #92400E;
+        }
+
+        .insight-danger {
+            background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%);
+            border-right: 5px solid #EF4444;
+            color: #991B1B;
+        }
+
+        .insight-info {
+            background: linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%);
+            border-right: 5px solid #3B82F6;
+            color: #1E40AF;
+        }
+
+        .insight span {
+            font-size: 1.05rem;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Gauge */
+        .gauge {
+            width: 250px;
+            height: 135px;
+            position: relative;
+            margin:  center;
+            padding: 0.5rem 0;
+        }
+
+        .gauge-fill {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 180deg, 
+                #DC2626 0deg, 
+                #F97316 60deg, 
+                #FBBF24 100deg,
+                #84CC16 140deg, 
+                #22C55E 180deg
+                );
+            position: absolute;
+            bottom: 5;
+            left: 0;
+            clip-path: polygon(0 50%, 0 0, 100% 0, 100% 50%);
+        }
+
+        .gauge-needle {
+            width: 5px;
+            height: 115px;
+            background: linear-gradient(to top, #1E293B 0%, #1E293B 80%, transparent 100%);
+            position: absolute;
+            bottom: 6;
+            left: 50%;
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(-90deg);
+            transition: transform 2s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 3;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .gauge-center {
+            width: 20px;
+            height: 20px;
+            background: #1E293B;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 1px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 4;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border: 3px solid white;
+        }
+
+        .gauge-cover {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #f7f8f800 0%, #bfdbfe00 50%, #dbeafe00 100%);
+            border-radius: 50%;
+            position: absolute;
+            bottom: -60px;
+            left: 30px;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 30px rgba(96, 165, 250, 0);
+        }
+        
+        .gauge-cover span {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #0F4C75;
+            z-index: 5;
+            letter-spacing: -1px;
+        }
+
+        .gauge-value {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            text-align: center;
+        }
+
+        .gauge-value span {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #0A4D68;
+        }
+
+        /* Table */
         .table-container {
             overflow-x: auto;
             margin-top: 1rem;
@@ -464,6 +653,7 @@
             background: rgba(5, 191, 219, 0.03);
         }
 
+        /* Responsive */
         @media (max-width: 768px) {
             .header h1 {
                 font-size: 1.8rem;
@@ -487,6 +677,7 @@
             }
         }
 
+        /* Additional Utilities */
         .mt-2 { margin-top: 2rem; }
         .mb-2 { margin-bottom: 2rem; }
         .text-center { text-align: center; }
@@ -514,6 +705,7 @@
             color: var(--danger);
         }
 
+        /* File Tabs */
         .file-tabs {
             background: white;
             border-radius: 20px;
@@ -527,6 +719,36 @@
             gap: 0.5rem;
             overflow-x: auto;
             padding: 0.5rem;
+        }
+
+        .file-tab {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #F1F5F9, #E2E8F0);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            color: var(--dark);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.9rem;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .file-tab:hover {
+            background: linear-gradient(135deg, #DBEAFE, #BFDBFE);
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(10, 77, 104, 0.2);
+        }
+
+        .file-tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 15px rgba(10, 77, 104, 0.3);
         }
 
         .tab-btn {
@@ -560,6 +782,7 @@
             color: white !important;
         }
 
+        /* Zoom Button */
         .zoom-btn {
             background: var(--light);
             border: none;
@@ -580,6 +803,7 @@
             box-shadow: 0 4px 15px rgba(5, 191, 219, 0.3);
         }
 
+        /* Chart hover effect */
         .chart-container {
             transition: all 0.3s ease;
         }
@@ -588,6 +812,7 @@
             transform: scale(1.02);
         }
 
+        /* Modal animations */
         @keyframes fadeIn {
             from { opacity: 0; }
             to { opacity: 1; }
@@ -614,24 +839,77 @@
                 transform: translateY(0);
             }
         }
+        .contact-section {
+  margin: 30px auto;
+  padding: 20px;
+}
+
+.contact-box {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  text-align: center;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.contact-box h3 {
+  color: #2c5282;
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.contact-box p {
+  color: #718096;
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+
+.email-link {
+  display: inline-block;
+  background: linear-gradient(135deg, #48bb78, #38a169);
+  color: white;
+  padding: 12px 25px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 18px;
+  transition: transform 0.2s;
+}
+
+.email-link:hover {
+  transform: scale(1.05);
+}
+
+.email-icon {
+  margin-left: 8px;
+  font-size: 20px;
+}
     </style>
 </head>
 <body>
+    <!-- Header -->
     <header class="header">
         <div class="header-content">
             <h1>Ticket Analysis Intelligent System</h1>
-            <p>تحليل ذكي • تنبؤات دقيقة • تقارير تلقائية</p>
+            <p>تحليل ذكي • توصيات تلقائية • تقارير فورية</p>
         </div>
     </header>
 
+    <!-- Main Container -->
     <div class="container">
+        <!-- Upload Section -->
         <div class="upload-card">
             <div class="upload-zone" id="uploadZone">
                 <div class="upload-icon">📊</div>
                 <h3>ارفع ملفات Excel الخاصة بالتذاكر</h3>
                 <p>اسحب الملفات هنا أو اضغط للاختيار (يدعم عدة ملفات)</p>
-                <input type="file" id="fileInput" multiple accept=".xlsx,.xls" style="display: none;">
-                <button class="btn" onclick="document.getElementById('fileInput').click()">
+                <p style="font-size: 0.85rem; color: #10B981; margin-top: 0.5rem;">
+                    ✅ <strong>فلترة تلقائية:</strong> البرنامج يقرأ البيانات المفلترة فقط تلقائياً
+                </p>
+                <input type="file" id="fileInput" multiple accept=".xlsx,.xls,.xlsm" style="display: none;">
+                <button class="btn" id="selectFilesBtn">
+                    اختر الملفات
                 </button>
             </div>
 
@@ -643,14 +921,17 @@
             </div>
         </div>
 
+        <!-- Loading -->
         <div class="loading" id="loading">
             <div class="spinner"></div>
             <h3>جارِ تحليل البيانات...</h3>
             <p>قد تستغرق العملية بضع ثوانٍ</p>
         </div>
 
+        <!-- Dashboard -->
         <div class="dashboard" id="dashboard">
-            <div class="card" style="grid-column: 1 / -1; margin-bottom: 1rem;">
+            <!-- Analysis Mode Selector -->
+            <div class="card" id="viewModeSelector" style="grid-column: 1 / -1; margin-bottom: 1rem;">
                 <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
                     <h3 style="margin: 0;">📊 طريقة العرض</h3>
                     <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
@@ -660,12 +941,82 @@
                         <button class="btn btn-secondary" id="viewIndividualBtn" onclick="switchView('individual')" style="padding: 0.8rem 1.5rem;">
                             📂 عرض كل ملف منفصل
                         </button>
+                        <button id="filterToggleBtn" onclick="toggleFilters()" class="btn" style="padding: 0.8rem 1.5rem; background: linear-gradient(135deg, #8B5CF6, #EC4899); color: white; border: none;">
+                            🔍 فلتر متقدم
+                        </button>
                     </div>
                 </div>
             </div>
 
+            <!-- File Tabs (for individual view) -->
             <div class="file-tabs" id="fileTabs" style="display: none; grid-column: 1 / -1;"></div>
 
+            <!-- Advanced Filters Panel -->
+            <div class="card" id="filtersPanel" style="display: none; grid-column: 1 / -1;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h3 style="margin: 0;">🔍 فلتر البيانات</h3>
+                    <button onclick="toggleFilters()" style="background: transparent; border: none; cursor: pointer; font-size: 1.5rem;">×</button>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                    <!-- Date Range -->
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--dark);">📅 من تاريخ:</label>
+                        <input type="date" id="filterDateFrom" style="width: 100%; padding: 0.75rem; border: 2px solid #E2E8F0; border-radius: 8px; font-family: 'IBM Plex Sans Arabic';">
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--dark);">📅 إلى تاريخ:</label>
+                        <input type="date" id="filterDateTo" style="width: 100%; padding: 0.75rem; border: 2px solid #E2E8F0; border-radius: 8px; font-family: 'IBM Plex Sans Arabic';">
+                    </div>
+                    
+                    <!-- Status Filter -->
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--dark);">✅ الحالة:</label>
+                        <select id="filterStatus" style="width: 100%; padding: 0.75rem; border: 2px solid #E2E8F0; border-radius: 8px; font-family: 'IBM Plex Sans Arabic';">
+                            <option value="">الكل</option>
+                            <option value="closed">مغلق</option>
+                            <option value="solved">محلول</option>
+                            <option value="open">مفتوح</option>
+                            <option value="opened">مفتوح</option>
+                            <option value="pending">معلق</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Priority Filter -->
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--dark);">⚡ الأولوية:</label>
+                        <select id="filterPriority" style="width: 100%; padding: 0.75rem; border: 2px solid #E2E8F0; border-radius: 8px; font-family: 'IBM Plex Sans Arabic';">
+                            <option value="">الكل</option>
+                            <option value="high">عالية</option>
+                            <option value="medium">متوسطة</option>
+                            <option value="low">منخفضة</option>
+                            <option value="urgent">عاجل</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Team Filter -->
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--dark);">👥 الفريق:</label>
+                        <select id="filterTeam" style="width: 100%; padding: 0.75rem; border: 2px solid #E2E8F0; border-radius: 8px; font-family: 'IBM Plex Sans Arabic';">
+                            <option value="">الكل</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: center;">
+                    <button onclick="applyFilters()" class="btn btn-primary" style="padding: 0.75rem 2rem;">
+                        🔍 تطبيق الفلتر
+                    </button>
+                    <button onclick="clearFilters()" class="btn btn-secondary" style="padding: 0.75rem 2rem;">
+                        🔄 مسح الفلتر
+                    </button>
+                </div>
+                
+                <div id="filterStats" style="margin-top: 1rem; padding: 1rem; background: #F1F5F9; border-radius: 8px; text-align: center; font-weight: 600; color: var(--primary); display: none;"></div>
+            </div>
+
+            <!-- Statistics Cards -->
             <div class="card stat-card">
                 <div class="stat-value" id="totalTickets">0</div>
                 <div class="stat-label">إجمالي التذاكر</div>
@@ -686,6 +1037,7 @@
                 <div class="stat-label">متوسط وقت الحل (يوم)</div>
             </div>
 
+            <!-- Charts -->
             <div class="card chart-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                     <h3 style="margin: 0;">📊 توزيع التذاكر حسب الحالة</h3>
@@ -716,16 +1068,7 @@
                 </div>
             </div>
 
-            <div class="card chart-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                    <h3 style="margin: 0;">📈 اتجاه التذاكر ومعدل الإغلاق (آخر 30 يوم)</h3>
-                    <button onclick="zoomChart('trend', 'اتجاه التذاكر ومعدل الإغلاق')" class="zoom-btn" title="تكبير">🔍</button>
-                </div>
-                <div class="chart-container" onclick="zoomChart('trend', 'اتجاه التذاكر ومعدل الإغلاق')" style="cursor: pointer;">
-                    <canvas id="trendChart"></canvas>
-                </div>
-            </div>
-
+            <!-- NEW: Resolution Time Distribution -->
             <div class="card chart-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                     <h3 style="margin: 0;">⏱️ توزيع زمن الحل</h3>
@@ -736,6 +1079,7 @@
                 </div>
             </div>
 
+            <!-- NEW: Monthly Trend -->
             <div class="card chart-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                     <h3 style="margin: 0;">📊 الاتجاه الشهري</h3>
@@ -746,6 +1090,7 @@
                 </div>
             </div>
 
+            <!-- NEW: SLA Compliance -->
             <div class="card chart-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                     <h3 style="margin: 0;">⚡ الالتزام بـ SLA</h3>
@@ -754,21 +1099,9 @@
                 <div class="chart-container" onclick="zoomChart('sla', 'الالتزام بـ SLA')" style="cursor: pointer;">
                     <canvas id="slaChart"></canvas>
                 </div>
-            </div>
+            </div>            
 
-            <div class="card">
-                <h3>✅ معدل الإغلاق الإجمالي</h3>
-                <div style="text-align: center; padding: 2rem 0;">
-                    <div style="position: relative; width: 200px; height: 200px; margin: 0 auto;">
-                        <canvas id="closureRateGauge"></canvas>
-                    </div>
-                    <div style="margin-top: 1.5rem;">
-                        <div style="font-size: 3rem; font-weight: 900; color: var(--primary);" id="closureRateValue">0%</div>
-                        <div style="color: #64748B; margin-top: 0.5rem;" id="closureRateDesc">من التذاكر تم حلها</div>
-                    </div>
-                </div>
-            </div>
-
+            <!-- Top Issues -->
             <div class="card" style="grid-column: span 2;">
                 <h3 id="topIssuesTitle">🔥 أكثر المشاكل تكراراً</h3>
                 <div class="table-container">
@@ -785,41 +1118,77 @@
                 </div>
             </div>
 
+            <!-- Alerts & Insights -->
             <div class="card" style="grid-column: span 2;">
                 <h3>💡 رؤى وتوصيات</h3>
                 <div id="insights"></div>
             </div>
+
+            <div class="card">
+                <h3>✅ معدل الإغلاق الإجمالي</h3>
+                <div style="text-align: center; padding: 2rem 0;">
+                    <div class="gauge">
+                        <div class="gauge-fill"></div>
+                        <div class="gauge-needle"></div>
+                        <div class="gauge-center"></div>
+                        <div class="gauge-cover">
+                            <span id="closureRate">0%</span>
+                        </div>
+                    </div>
+                    <p style="color: #0c2649; margin-top: 2rem; font-size: 1.1rem; font-weight: 800;">من التذاكر تم حلها</p>
+                </div>
+            </div>
+
+            <div class="contact-section">
+  <div class="contact-box">
+    <h3>للاستفسار أو الشكوى</h3>
+    <p>تواصل معنا عبر البريد الإلكتروني</p>
+    <a href="mailto:r.alghabini@gmail.com" class="email-link">
+      <span class="email-icon">✉️</span>
+     r.alghabini@gmail.com
+    </a>
+  </div>
+</div>
+
         </div>
     </div>
 
     <script src="app.js"></script>
 
+    <!-- Chart Modal for Zoom -->
     <div id="chartModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10000; padding: 2rem; animation: fadeIn 0.3s;">
         <div style="position: relative; width: 100%; height: 100%; display: flex; flex-direction: column;">
-
+            <!-- Close Button -->
             <button onclick="closeChartModal()" style="position: absolute; top: 10px; left: 10px; background: white; border: none; width: 50px; height: 50px; border-radius: 50%; cursor: pointer; font-size: 1.5rem; z-index: 10001; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: all 0.3s;">
                 ✕
             </button>
             
+            <!-- Chart Title -->
             <h2 id="modalChartTitle" style="color: white; text-align: center; margin-bottom: 1rem; font-family: 'Tajawal', sans-serif;"></h2>
             
+            <!-- Chart Container -->
             <div style="flex: 1; background: white; border-radius: 20px; padding: 2rem; display: flex; align-items: center; justify-content: center;">
                 <canvas id="modalChart" style="max-width: 100%; max-height: 100%;"></canvas>
             </div>
             
+            <!-- Instructions -->
             <p style="color: white; text-align: center; margin-top: 1rem; opacity: 0.8; font-family: 'IBM Plex Sans Arabic';">
                 اضغط ESC أو الزر ✕ للإغلاق
             </p>
         </div>
     </div>
 
+    <!-- Issue Details Modal -->
     <div id="issueModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10000; padding: 2rem; animation: fadeIn 0.3s; overflow-y: auto;">
         <div style="max-width: 900px; margin: 2rem auto; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); position: relative;">
+            <!-- Close Button -->
             <button onclick="closeIssueModal()" style="position: absolute; top: 20px; left: 20px; background: #EF4444; color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; z-index: 10001; box-shadow: 0 4px 15px rgba(239,68,68,0.3); transition: all 0.3s;">
                 ✕
             </button>
             
+            <!-- Content -->
             <div id="issueModalContent" style="padding: 3rem;">
+                <!-- Will be filled dynamically -->
             </div>
         </div>
     </div>
