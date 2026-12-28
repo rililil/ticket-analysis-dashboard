@@ -25,58 +25,58 @@ const DOM = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('✅ App initialized');
-    console.log('📋 Checking DOM elements...');
+    console.log(' App initialized');
+    console.log(' Checking DOM elements...');
     console.log('fileInput:', DOM.fileInput);
     console.log('uploadZone:', DOM.uploadZone);
     console.log('fileList:', DOM.fileList);
     console.log('analyzeSection:', DOM.analyzeSection);
     
     if (!DOM.fileInput) {
-        console.error('❌ fileInput element not found!');
+        console.error(' fileInput element not found!');
     }
     if (!DOM.uploadZone) {
-        console.error('❌ uploadZone element not found!');
+        console.error(' uploadZone element not found!');
     }
     if (!DOM.fileList) {
-        console.error('❌ fileList element not found!');
+        console.error(' fileList element not found!');
     }
     
     setupEventListeners();
 });
 
 function setupEventListeners() {
-    console.log('🔧 Setting up event listeners...');
+    console.log(' Setting up event listeners...');
     
     // File input change
     DOM.fileInput.addEventListener('change', handleFileSelect);
-    console.log('✅ File input change listener added');
+    console.log(' File input change listener added');
     
     // Select files button
     const selectFilesBtn = document.getElementById('selectFilesBtn');
     if (selectFilesBtn) {
         selectFilesBtn.addEventListener('click', function(e) {
             e.preventDefault();
-            console.log('🖱️ Select files button clicked');
+            console.log(' Select files button clicked');
             DOM.fileInput.click();
         });
-        console.log('✅ Select files button listener added');
+        console.log(' Select files button listener added');
     }
     
     // Upload zone click
     DOM.uploadZone.addEventListener('click', function(e) {
         if (e.target.id !== 'selectFilesBtn' && !e.target.closest('#selectFilesBtn')) {
-            console.log('🖱️ Upload zone clicked');
+            console.log(' Upload zone clicked');
             DOM.fileInput.click();
         }
     });
-    console.log('✅ Upload zone click listener added');
+    console.log(' Upload zone click listener added');
     
     // Drag and drop
     DOM.uploadZone.addEventListener('dragover', handleDragOver);
     DOM.uploadZone.addEventListener('dragleave', handleDragLeave);
     DOM.uploadZone.addEventListener('drop', handleDrop);
-    console.log('✅ Drag and drop listeners added');
+    console.log(' Drag and drop listeners added');
 }
 
 function handleDragOver(e) {
@@ -96,7 +96,7 @@ function handleDrop(e) {
 
 function handleFileSelect(event) {
     console.log('========================================');
-    console.log('📂 handleFileSelect triggered');
+    console.log(' handleFileSelect triggered');
     console.log('Event:', event);
     console.log('Event.target:', event.target);
     
@@ -111,7 +111,7 @@ function handleFileSelect(event) {
         console.log('Calling processFiles...');
         processFiles(files);
     } else {
-        console.log('⚠️ No files selected');
+        console.log(' No files selected');
     }
     
     console.log('Resetting file input...');
@@ -121,7 +121,7 @@ function handleFileSelect(event) {
 
 function processFiles(fileList) {
     const files = Array.from(fileList);
-    console.log('📁 processFiles called with', files.length, 'files');
+    console.log(' processFiles called with', files.length, 'files');
     
     if (files.length === 0) return;
     
@@ -135,14 +135,14 @@ function processFiles(fileList) {
             if (!exists) {
                 uploadedFiles.push(file);
                 addedCount++;
-                console.log('✅ File added:', file.name);
+                console.log(' File added:', file.name);
             } else {
                 showAlert('warning', `الملف ${file.name} موجود بالفعل`);
-                console.log('⚠️ File already exists:', file.name);
+                console.log(' File already exists:', file.name);
             }
         } else {
             showAlert('danger', `الملف ${file.name} غير مدعوم. يرجى رفع ملفات Excel فقط`);
-            console.log('❌ Invalid file:', file.name);
+            console.log(' Invalid file:', file.name);
         }
     });
     
@@ -160,18 +160,18 @@ function isValidExcelFile(file) {
 }
 
 function updateFileListUI() {
-    console.log('📝 updateFileListUI called, files:', uploadedFiles.length);
+    console.log(' updateFileListUI called, files:', uploadedFiles.length);
     
     DOM.fileList.innerHTML = '';
     
     if (uploadedFiles.length === 0) {
-        console.log('❌ No files to display');
+        console.log(' No files to display');
         DOM.fileList.classList.remove('active');
         DOM.analyzeSection.style.display = 'none';
         return;
     }
     
-    console.log('✅ Displaying', uploadedFiles.length, 'files');
+    console.log(' Displaying', uploadedFiles.length, 'files');
     
     uploadedFiles.forEach((file, index) => {
         const fileItem = createFileItem(file, index);
@@ -181,14 +181,14 @@ function updateFileListUI() {
     DOM.fileList.classList.add('active');
     DOM.analyzeSection.style.display = 'block';
     
-    console.log('✅ File list should be visible now');
+    console.log(' File list should be visible now');
     console.log('fileList classList:', DOM.fileList.classList.toString());
     console.log('fileList style.display:', DOM.fileList.style.display);
     
     const analyzeBtn = document.querySelector('#analyzeSection .btn:not(.btn-secondary)');
     if (analyzeBtn) {
         const hasAnalyzed = Object.keys(fileDataMap).length > 0;
-        analyzeBtn.innerHTML = hasAnalyzed ? '🔄 إعادة التحليل' : '🚀 ابدأ التحليل';
+        analyzeBtn.innerHTML = hasAnalyzed ? ' إعادة التحليل' : ' ابدأ التحليل';
     }
 }
 
@@ -199,7 +199,7 @@ function createFileItem(file, index) {
     
     fileItem.innerHTML = `
         <div class="file-info">
-            <div class="file-icon">📄</div>
+            <div class="file-icon"></div>
             <div>
                 <div class="file-name">${escapeHtml(file.name)}</div>
                 <div class="file-size">${formatFileSize(file.size)}</div>
@@ -295,8 +295,8 @@ async function analyzeData() {
         switchView('all');
         
         const message = isReAnalysis 
-            ? `✅ تم التحليل: ${allData.length.toLocaleString('en-US')} تذكرة`
-            : `✅ تحليل ناجح: ${allData.length.toLocaleString('en-US')} تذكرة`;
+            ? ` تم التحليل: ${allData.length.toLocaleString('en-US')} تذكرة`
+            : ` تحليل ناجح: ${allData.length.toLocaleString('en-US')} تذكرة`;
         
         showAlert('success', message);
         scrollToDashboard();
@@ -348,14 +348,14 @@ function readExcelFile(file) {
                     
                     if (visibleData.length < totalRows) {
                         const hiddenCount = totalRows - visibleData.length;
-                        console.log(`🔍 فلتر مكتشف: ${visibleData.length} مرئي، ${hiddenCount} مخفي`);
-                        showAlert('success', `✅ قراءة ${visibleData.length.toLocaleString('en-US')} صف مفلتر (تجاهل ${hiddenCount.toLocaleString('en-US')} مخفي)`);
+                        console.log(` فلتر مكتشف: ${visibleData.length} مرئي، ${hiddenCount} مخفي`);
+                        showAlert('success', ` قراءة ${visibleData.length.toLocaleString('en-US')} صف مفلتر (تجاهل ${hiddenCount.toLocaleString('en-US')} مخفي)`);
                         resolve(visibleData);
                         return;
                     }
                 }
                 
-                console.log(`📊 تم قراءة ${totalRows} صف (بدون فلتر)`);
+                console.log(` تم قراءة ${totalRows} صف (بدون فلتر)`);
                 resolve(allData);
                 
             } catch (error) {
@@ -1054,11 +1054,11 @@ function createYearlyChart(yearData) {
                             }
                             
                             if (reopenedRate <= 2) {
-                                footer.push('💎 جودة استثنائية');
+                                footer.push(' جودة استثنائية');
                             } else if (reopenedRate <= 5) {
-                                footer.push('✨ جودة عالية');
+                                footer.push(' جودة عالية');
                             } else if (reopenedRate > 10) {
-                                footer.push('⚠️ يحتاج تحسين الجودة');
+                                footer.push(' يحتاج تحسين الجودة');
                             }
                             
                             return footer.join(' • ');
@@ -1423,7 +1423,7 @@ function displayIssueModal(analysis) {
     content.innerHTML = `
         <div style="text-align: center; margin-bottom: 2rem;">
             <h2 style="color: #0A4D68; margin-bottom: 0.5rem; font-family: 'Tajawal', sans-serif; font-size: 1.8rem;">
-                🔥 ${escapeHtml(analysis.subject)}
+                 ${escapeHtml(analysis.subject)}
             </h2>
             <p style="color: #64748B; font-size: 1rem;">تحليل تفصيلي للمشكلة</p>
         </div>
@@ -1972,7 +1972,7 @@ function applyFilters() {
     
     const statsDiv = document.getElementById('filterStats');
     statsDiv.style.display = 'block';
-    statsDiv.innerHTML = `✅ تم تطبيق الفلتر: ${filteredData.length.toLocaleString('en-US')} من ${allData.length.toLocaleString('en-US')} تذكرة`;
+    statsDiv.innerHTML = ` تم تطبيق الفلتر: ${filteredData.length.toLocaleString('en-US')} من ${allData.length.toLocaleString('en-US')} تذكرة`;
     
     processData(filteredData);
     
