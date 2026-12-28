@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Analysis Intelligent System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #0A4D68;
+            --primary-light: #088395;
+            --secondary: #05BFDB;
+            --accent: #00FFCA;
+            --success: #16A34A;
+            --warning: #F59E0B;
+            --danger: #DC2626;
+            --dark: #1E293B;
+            --light: #F8FAFC;
+            --gradient: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 50%, var(--secondary) 100%);
+            --shadow: 0 10px 40px rgba(10, 77, 104, 0.15);
+            --shadow-lg: 0 20px 60px rgba(10, 77, 104, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif;
+            background: linear-gradient(180deg, #F0F9FF 0%, #E0F2FE 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: var(--gradient);
+            color: white;
+            padding: 2rem 2rem 4rem;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 15s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 900;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            animation: slideDown 0.6s ease-out 0.2s both;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: -3rem auto 2rem;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .upload-card {
+            background: white;
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+            opacity: 0.05;
+            pointer-events: none;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .upload-zone {
+            border: 3px dashed var(--secondary);
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, rgba(5, 191, 219, 0.02) 0%, rgba(0, 255, 202, 0.02) 100%);
+            position: relative;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, rgba(5, 191, 219, 0.05) 0%, rgba(0, 255, 202, 0.05) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(5, 191, 219, 0.15);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(0, 255, 202, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .upload-zone h3 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .upload-zone p {
+            color: #64748B;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(10, 77, 104, 0.3);
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(10, 77, 104, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            box-shadow: none;
+            margin-right: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .file-list {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .file-list.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            background: var(--light);
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            animation: slideInRight 0.4s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .file-size {
+            color: #64748B;
+            font-size: 0.9rem;
+        }
+
+        .remove-file {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .remove-file:hover {
+            background: #B91C1C;
+            transform: scale(1.05);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(10, 77, 104, 0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .dashboard {
+            display: none;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .dashboard.active {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card {
+            background: var(--gradient);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .chart-card {
+            grid-column: span 2;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-top: 1rem;
+        }
+
+        .card h3 {
+            color: var(--primary);
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideInRight 0.4s ease-out;
+        }
+
+        .alert-success {
+            background: rgba(22, 163, 74, 0.1);
+            border-right: 4px solid var(--success);
+            color: #15803D;
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-right: 4px solid var(--warning);
+            color: #B45309;
+        }
+
+        .alert-danger {
+            background: rgba(220, 38, 38, 0.1);
+            border-right: 4px solid var(--danger);
+            color: #991B1B;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--light);
+            padding: 1rem;
+            text-align: right;
+            font-weight: 700;
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        tr:hover {
+            background: rgba(5, 191, 219, 0.03);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .upload-card {
+                padding: 1.5rem;
+            }
+
+            .chart-card {
+                grid-column: span 1;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .btn {
+                padding: 0.8rem 1.5rem;
+                font-size: 1rem;
+            }
+        }
+
+        .mt-2 { margin-top: 2rem; }
+        .mb-2 { margin-bottom: 2rem; }
+        .text-center { text-align: center; }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(22, 163, 74, 0.15);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(220, 38, 38, 0.15);
+            color: var(--danger);
+        }
+
+        .file-tabs {
+            background: white;
+            border-radius: 20px;
+            padding: 1rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .tabs-container {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding: 0.5rem;
+        }
+
+        .tab-btn {
+            padding: 0.8rem 1.5rem;
+            background: var(--light);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            color: var(--dark);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .tab-btn:hover {
+            background: #E0F2FE;
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            background: var(--gradient);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 15px rgba(10, 77, 104, 0.3);
+        }
+
+        .view-mode-active {
+            background: var(--gradient) !important;
+            color: white !important;
+        }
+
+        .zoom-btn {
+            background: var(--light);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .zoom-btn:hover {
+            background: var(--secondary);
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(5, 191, 219, 0.3);
+        }
+
+        .chart-container {
+            transition: all 0.3s ease;
+        }
+
+        .chart-container:hover {
+            transform: scale(1.02);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes zoomIn {
+            from { 
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to { 
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>Ticket Analysis Intelligent System</h1>
+            <p>تحليل ذكي • تنبؤات دقيقة • تقارير تلقائية</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="upload-card">
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon">📊</div>
+                <h3>ارفع ملفات Excel الخاصة بالتذاكر</h3>
+                <p>اسحب الملفات هنا أو اضغط للاختيار (يدعم عدة ملفات)</p>
+                <input type="file" id="fileInput" multiple accept=".xlsx,.xls" style="display: none;">
+                <button class="btn" onclick="document.getElementById('fileInput').click()">
+                </button>
+            </div>
+
+            <div class="file-list" id="fileList"></div>
+
+            <div style="text-align: center; margin-top: 2rem;" id="analyzeSection" style="display: none;">
+                <button class="btn-secondary btn" onclick="clearFiles()">مسح الكل</button>
+                <button class="btn" onclick="analyzeData()">🚀 ابدأ التحليل</button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <h3>جارِ تحليل البيانات...</h3>
+            <p>قد تستغرق العملية بضع ثوانٍ</p>
+        </div>
+
+        <div class="dashboard" id="dashboard">
+            <div class="card" style="grid-column: 1 / -1; margin-bottom: 1rem;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                    <h3 style="margin: 0;">📊 طريقة العرض</h3>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn" id="viewAllBtn" onclick="switchView('all')" style="padding: 0.8rem 1.5rem;">
+                            📊 عرض الكل مجمّع
+                        </button>
+                        <button class="btn btn-secondary" id="viewIndividualBtn" onclick="switchView('individual')" style="padding: 0.8rem 1.5rem;">
+                            📂 عرض كل ملف منفصل
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="file-tabs" id="fileTabs" style="display: none; grid-column: 1 / -1;"></div>
+
+            <div class="card stat-card">
+                <div class="stat-value" id="totalTickets">0</div>
+                <div class="stat-label">إجمالي التذاكر</div>
+            </div>
+
+            <div class="card stat-card">
+                <div class="stat-value" id="closedTickets">0</div>
+                <div class="stat-label">تذاكر محلولة</div>
+            </div>
+
+            <div class="card stat-card">
+                <div class="stat-value" id="openTickets">0</div>
+                <div class="stat-label">تذاكر مفتوحة</div>
+            </div>
+
+            <div class="card stat-card">
+                <div class="stat-value" id="avgResolutionTime">0</div>
+                <div class="stat-label">متوسط وقت الحل (يوم)</div>
+            </div>
+
+            <div class="card chart-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0;">📊 توزيع التذاكر حسب الحالة</h3>
+                    <button onclick="zoomChart('status', 'توزيع التذاكر حسب الحالة')" class="zoom-btn" title="تكبير">🔍</button>
+                </div>
+                <div class="chart-container" onclick="zoomChart('status', 'توزيع التذاكر حسب الحالة')" style="cursor: pointer;">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card chart-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0;">⚡ توزيع حسب الأولوية</h3>
+                    <button onclick="zoomChart('priority', 'توزيع حسب الأولوية')" class="zoom-btn" title="تكبير">🔍</button>
+                </div>
+                <div class="chart-container" onclick="zoomChart('priority', 'توزيع حسب الأولوية')" style="cursor: pointer;">
+                    <canvas id="priorityChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card chart-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0;">👥 أكثر 10 فرق نشاطاً</h3>
+                    <button onclick="zoomChart('team', 'أكثر 10 فرق نشاطاً')" class="zoom-btn" title="تكبير">🔍</button>
+                </div>
+                <div class="chart-container" onclick="zoomChart('team', 'أكثر 10 فرق نشاطاً')" style="cursor: pointer;">
+                    <canvas id="teamChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card chart-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0;">📈 اتجاه التذاكر ومعدل الإغلاق (آخر 30 يوم)</h3>
+                    <button onclick="zoomChart('trend', 'اتجاه التذاكر ومعدل الإغلاق')" class="zoom-btn" title="تكبير">🔍</button>
+                </div>
+                <div class="chart-container" onclick="zoomChart('trend', 'اتجاه التذاكر ومعدل الإغلاق')" style="cursor: pointer;">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card chart-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0;">⏱️ توزيع زمن الحل</h3>
+                    <button onclick="zoomChart('resolutionTime', 'توزيع زمن الحل')" class="zoom-btn" title="تكبير">🔍</button>
+                </div>
+                <div class="chart-container" onclick="zoomChart('resolutionTime', 'توزيع زمن الحل')" style="cursor: pointer;">
+                    <canvas id="resolutionTimeChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card chart-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0;">📊 الاتجاه الشهري</h3>
+                    <button onclick="zoomChart('monthly', 'الاتجاه الشهري')" class="zoom-btn" title="تكبير">🔍</button>
+                </div>
+                <div class="chart-container" onclick="zoomChart('monthly', 'الاتجاه الشهري')" style="cursor: pointer;">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card chart-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0;">⚡ الالتزام بـ SLA</h3>
+                    <button onclick="zoomChart('sla', 'الالتزام بـ SLA')" class="zoom-btn" title="تكبير">🔍</button>
+                </div>
+                <div class="chart-container" onclick="zoomChart('sla', 'الالتزام بـ SLA')" style="cursor: pointer;">
+                    <canvas id="slaChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>✅ معدل الإغلاق الإجمالي</h3>
+                <div style="text-align: center; padding: 2rem 0;">
+                    <div style="position: relative; width: 200px; height: 200px; margin: 0 auto;">
+                        <canvas id="closureRateGauge"></canvas>
+                    </div>
+                    <div style="margin-top: 1.5rem;">
+                        <div style="font-size: 3rem; font-weight: 900; color: var(--primary);" id="closureRateValue">0%</div>
+                        <div style="color: #64748B; margin-top: 0.5rem;" id="closureRateDesc">من التذاكر تم حلها</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="grid-column: span 2;">
+                <h3 id="topIssuesTitle">🔥 أكثر المشاكل تكراراً</h3>
+                <div class="table-container">
+                    <table id="topIssuesTable">
+                        <thead>
+                            <tr>
+                                <th>الموضوع</th>
+                                <th>العدد</th>
+                                <th>النسبة</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card" style="grid-column: span 2;">
+                <h3>💡 رؤى وتوصيات</h3>
+                <div id="insights"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+
+    <div id="chartModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10000; padding: 2rem; animation: fadeIn 0.3s;">
+        <div style="position: relative; width: 100%; height: 100%; display: flex; flex-direction: column;">
+
+            <button onclick="closeChartModal()" style="position: absolute; top: 10px; left: 10px; background: white; border: none; width: 50px; height: 50px; border-radius: 50%; cursor: pointer; font-size: 1.5rem; z-index: 10001; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: all 0.3s;">
+                ✕
+            </button>
+            
+            <h2 id="modalChartTitle" style="color: white; text-align: center; margin-bottom: 1rem; font-family: 'Tajawal', sans-serif;"></h2>
+            
+            <div style="flex: 1; background: white; border-radius: 20px; padding: 2rem; display: flex; align-items: center; justify-content: center;">
+                <canvas id="modalChart" style="max-width: 100%; max-height: 100%;"></canvas>
+            </div>
+            
+            <p style="color: white; text-align: center; margin-top: 1rem; opacity: 0.8; font-family: 'IBM Plex Sans Arabic';">
+                اضغط ESC أو الزر ✕ للإغلاق
+            </p>
+        </div>
+    </div>
+
+    <div id="issueModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10000; padding: 2rem; animation: fadeIn 0.3s; overflow-y: auto;">
+        <div style="max-width: 900px; margin: 2rem auto; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); position: relative;">
+            <button onclick="closeIssueModal()" style="position: absolute; top: 20px; left: 20px; background: #EF4444; color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; z-index: 10001; box-shadow: 0 4px 15px rgba(239,68,68,0.3); transition: all 0.3s;">
+                ✕
+            </button>
+            
+            <div id="issueModalContent" style="padding: 3rem;">
+            </div>
+        </div>
+    </div>
+</body>
+</html>
