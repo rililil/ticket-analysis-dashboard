@@ -885,6 +885,34 @@
   margin-left: 8px;
   font-size: 20px;
 }
+         /* ترتيب الداشبورد حسب حجم الشاشة */
+        .dashboard.active {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .dashboard > .contact-section {
+            grid-column: span 3;
+        }
+
+        @media (max-width: 1199px) {
+            .dashboard.active {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .dashboard > .contact-section {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard.active {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .dashboard > * {
+                grid-column: 1 / -1 !important;
+            }
+        }       
     </style>
 </head>
 <body>
