@@ -1996,3 +1996,41 @@ function clearFilters() {
     
     showAlert('info', 'تم مسح الفلتر');
 }
+
+async function loadDemoData() {
+    const subjects = ['مشكلة في الطابعة', 'إعادة تعيين كلمة المرور', 'بطء الشبكة', 'صلاحية البريد', 'خطأ في تسجيل الدخول', 'تحديث النظام'];
+    const teams = ['IT Support', 'Network', 'Applications', 'Security'];
+    const slaHours = { Critical: 8, High: 24, Medium: 72, Low: 120 };
+    const priorities = ['Critical', 'High', 'High', 'Medium', 'Medium', 'Medium', 'Low', 'Low'];
+
+    const pick = list => list[Math.floor(Math.random() * list.length)];
+    const format = date => date.toISOString().slice(0, 16).replace('T', ' ');
+    const hour = 60 * 60 * 1000;
+
+    const tickets = Array.from({ length: 400 }, (_, i) => {
+        const priority = pick(priorities);
+        const created = new Date(Date.now() - (15 + Math.random() * 350) * 24 * hour);
+        const solved = new Date(created.getTime() + Math.random() * slaHours[priority] * 1.25 * hour);
+        const isOpen = Math.random() < 0.1;
+
+        return {
+            'TicketID': 'DEMO-' + (i + 1),
+            'Subject': pick(subjects),
+            'Status': isOpen ? 'Open' : 'Closed',
+            'Priority': priority,
+            'Main Team': pick(teams),
+            'Created At': format(created),
+            'Solved At': isOpen ? null : format(solved),
+            'SLA TimeStamp': format(new Date(created.getTime() + slaHours[priority] * hour))
+        };
+    });
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(tickets), 'Demo');
+    const content = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' });
+
+    uploadedFiles = [];
+    fileDataMap = {};
+    processFiles([new File([content], 'demo-data.xlsx')]);
+    await analyzeData();
+}
