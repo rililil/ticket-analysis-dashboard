@@ -470,7 +470,7 @@ function calculateSLA(ticket, stats) {
     if (solved <= deadline) stats.slaCompliance.withinSLA++;
     else stats.slaCompliance.exceededSLA++;
 }
-}
+
 
 function groupByDate(ticket, stats) {
     try {
